@@ -5,6 +5,14 @@ import { requestWithFallback } from '../../config/api';
 import { useListScreenHeader } from '../../hooks/useListScreenHeader';
 import { useAuth } from '../../context/AuthContext';
 
+const StarRating = ({ rating, size = 16 }) => (
+  <View style={{ flexDirection: 'row', gap: 2 }}>
+    {[1, 2, 3, 4, 5].map((star) => (
+      <Text key={star} style={{ fontSize: size, color: rating >= star ? '#fbbf24' : '#cbd5e1' }}>★</Text>
+    ))}
+  </View>
+);
+
 export default function ReviewListScreen({ navigation }) {
   const { isAdmin } = useAuth();
   const [items, setItems] = useState([]);
@@ -56,7 +64,10 @@ export default function ReviewListScreen({ navigation }) {
         contentContainerStyle={styles.list}
         renderItem={({ item }) => (
           <TouchableOpacity style={styles.card} onPress={() => navigation.navigate('ReviewDetail', { id: item._id })}>
-            <Text style={styles.title}>{item.user?.name || 'User'} | {item.rating}/5</Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text style={styles.title}>{item.user?.name || 'User'}</Text>
+              <StarRating rating={item.rating} size={16} />
+            </View>
             <Text style={styles.sub}>{item.status}</Text>
             <Text style={styles.meta} numberOfLines={2}>{item.comment}</Text>
           </TouchableOpacity>

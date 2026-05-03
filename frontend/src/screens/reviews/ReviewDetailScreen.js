@@ -3,6 +3,14 @@ import { View, Text, ScrollView, TouchableOpacity, StyleSheet, ActivityIndicator
 import { requestWithFallback } from '../../config/api';
 import { useAuth } from '../../context/AuthContext';
 
+const StarRating = ({ rating, size = 20 }) => (
+  <View style={{ flexDirection: 'row', gap: 4 }}>
+    {[1, 2, 3, 4, 5].map((star) => (
+      <Text key={star} style={{ fontSize: size, color: rating >= star ? '#fbbf24' : '#cbd5e1' }}>★</Text>
+    ))}
+  </View>
+);
+
 export default function ReviewDetailScreen({ navigation, route }) {
   const { currentUser, isAdmin } = useAuth();
   const { id } = route.params;
@@ -62,7 +70,10 @@ export default function ReviewDetailScreen({ navigation, route }) {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.h1}>{item.user?.name || 'User'}</Text>
-      <Text style={styles.row}>Rating: {item.rating}/5</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 }}>
+        <StarRating rating={item.rating} size={24} />
+        <Text style={styles.ratingText}>{item.rating}/5</Text>
+      </View>
       <Text style={styles.row}>Status: {item.status}</Text>
       <Text style={styles.row}>Room: {item.room?.roomNumber || '-'}</Text>
       <Text style={styles.row}>Experience: {item.experience?.title || '-'}</Text>
@@ -90,6 +101,7 @@ const styles = StyleSheet.create({
   row: { fontSize: 15, color: '#334155', marginBottom: 8 },
   body: { fontSize: 15, color: '#475569', lineHeight: 22, marginTop: 8 },
   err: { color: '#b91c1c' },
+  ratingText: { fontSize: 15, fontWeight: '600', color: '#334155' },
   edit: { marginTop: 24, backgroundColor: '#ea580c', paddingVertical: 14, borderRadius: 10, alignItems: 'center' },
   editText: { color: '#fff', fontWeight: '700' },
   del: { marginTop: 12, backgroundColor: '#dc2626', paddingVertical: 14, borderRadius: 10, alignItems: 'center' },

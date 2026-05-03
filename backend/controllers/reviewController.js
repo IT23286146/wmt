@@ -58,6 +58,17 @@ exports.getReview = async (req, res, next) => {
 exports.createReview = async (req, res, next) => {
   try {
     requireAuthenticatedUser(req, res);
+    
+    // Validate required fields
+    if (!req.body.room || String(req.body.room).trim() === '') {
+      res.status(400);
+      throw new Error('Room ID is required');
+    }
+    if (!req.body.comment || String(req.body.comment).trim() === '') {
+      res.status(400);
+      throw new Error('Comment is required');
+    }
+    
     const payload = isAdmin(req)
       ? { ...req.body }
       : pick(req.body, ['room', 'experience', 'rating', 'comment']);
@@ -90,6 +101,16 @@ exports.updateReview = async (req, res, next) => {
     if (!isAdmin(req) && !isOwner(req, review.user)) {
       res.status(403);
       throw new Error('Not authorized to update this review');
+    }
+
+    // Validate required fields
+    if (!req.body.room || String(req.body.room).trim() === '') {
+      res.status(400);
+      throw new Error('Room ID is required');
+    }
+    if (!req.body.comment || String(req.body.comment).trim() === '') {
+      res.status(400);
+      throw new Error('Comment is required');
     }
 
     const payload = isAdmin(req)

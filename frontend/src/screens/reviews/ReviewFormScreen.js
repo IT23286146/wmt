@@ -79,14 +79,27 @@ export default function ReviewFormScreen({ navigation, route }) {
   }, [editId]);
 
   const submit = async () => {
-    if ((!isAdmin && !currentUser) || (!isAdmin && !comment.trim()) || (isAdmin && !userId.trim()) || !comment.trim()) {
-      Alert.alert('Validation', isAdmin ? 'User and comment are required.' : 'Comment is required.');
+    // Validate required fields
+    if (!roomId.trim()) {
+      Alert.alert('Validation', 'Room ID is required.');
+      return;
+    }
+    if (!comment.trim()) {
+      Alert.alert('Validation', 'Comment is required.');
+      return;
+    }
+    if (isAdmin && !userId.trim()) {
+      Alert.alert('Validation', 'User ID is required for admin.');
+      return;
+    }
+    if (!isAdmin && !currentUser) {
+      Alert.alert('Validation', 'User not authenticated.');
       return;
     }
 
     const payload = {
       user: isAdmin ? userId.trim() : currentUser?._id,
-      room: roomId.trim() || null,
+      room: roomId.trim(),
       experience: experienceId.trim() || null,
       rating: Number(rating),
       comment: comment.trim(),
@@ -138,8 +151,8 @@ export default function ReviewFormScreen({ navigation, route }) {
         </>
       ) : null}
 
-      <Text style={styles.label}>Room ID (optional)</Text>
-      <TextInput style={styles.input} value={roomId} onChangeText={setRoomId} />
+      <Text style={styles.label}>Room ID *</Text>
+      <TextInput style={styles.input} value={roomId} onChangeText={setRoomId} placeholder="Select a room" />
       {rooms.length > 0 ? (
         <View style={styles.row}>
           {rooms.slice(0, 6).map((r) => (
@@ -162,8 +175,15 @@ export default function ReviewFormScreen({ navigation, route }) {
         </View>
       ) : null}
 
-      <Text style={styles.label}>Rating (1-5)</Text>
-      <TextInput style={styles.input} value={rating} onChangeText={setRating} keyboardType="number-pad" />
+      <Text style={styles.label}>Rating *</Text>
+      <View style={styles.starContainer}>
+        {[1, 2, 3, 4, 5].map((star) => (
+          <TouchableOpacity key={star} onPress={() => setRating(String(star))}>
+            <Text style={[styles.star, Number(rating) >= star && styles.starFilled]}>★</Text>
+          </TouchableOpacity>
+        ))}
+        <Text style={styles.ratingValue}>{rating}</Text>
+      </View>
 
       <Text style={styles.label}>Comment *</Text>
       <TextInput style={[styles.input, styles.tall]} value={comment} onChangeText={setComment} multiline />
@@ -202,4 +222,8 @@ const styles = StyleSheet.create({
   chipTextOn: { color: '#fff', fontWeight: '600' },
   save: { backgroundColor: '#2563eb', paddingVertical: 14, borderRadius: 10, alignItems: 'center', marginTop: 20 },
   saveText: { color: '#fff', fontWeight: '700', fontSize: 16 },
+  starContainer: { flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 8 },
+  star: { fontSize: 32, color: '#cbd5e1', marginRight: -4 },
+  starFilled: { color: '#fbbf24' },
+  ratingValue: { fontSize: 16, fontWeight: '600', color: '#2563eb', marginLeft: 8 },
 });
